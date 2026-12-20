@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papo Catet</title>
+<style>
+body{font-family:sans-serif;background:#f4f6f4;margin:0;padding:16px;color:#222}
+h1{font-size:22px;margin:4px 0 12px}
+.kartu{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.bersih{font-size:30px;font-weight:bold;color:#00aa13}
+.row{display:flex;gap:10px}
+.row div{flex:1}
+.masuk{color:#00aa13;font-weight:bold}
+.keluar{color:#e53935;font-weight:bold}
+input,select{width:100%;padding:13px;margin:6px 0;border:1px solid #ddd;border-radius:12px;font-size:16px;box-sizing:border-box}
+button{width:100%;padding:15px;border:0;border-radius:12px;font-size:16px;font-weight:bold;color:#fff;margin-top:8px}
+.btn-masuk{background:#00aa13}
+.btn-keluar{background:#e53935}
+.item{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #eee}
+.hapus{color:#999;background:none;width:auto;padding:0;margin:0 0 0 10px}
+</style>
+</head>
+<body>
+<h1>🛵 Papo Catet</h1>
+
+<div class="kartu">
+<div>Bersih hari ini</div>
+<div class="bersih" id="bersih">Rp0</div>
+<div class="row">
+<div>Masuk<br><span class="masuk" id="totalMasuk">Rp0</span></div>
+<div>Keluar<br><span class="keluar" id="totalKeluar">Rp0</span></div>
+</div>
+</div>
+
+<div class="kartu">
+<input id="nominal" type="number" inputmode="numeric" placeholder="Nominal, contoh: 25000">
+<select id="kategori">
+<option>Order</option><option>Tip</option><option>Bensin</option>
+<option>Makan</option><option>Servis</option><option>Lainnya</option>
+</select>
+<input id="catatan" placeholder="Catatan (boleh kosong)">
+<button class="btn-masuk" onclick="tambah('masuk')">+ Pemasukan</button>
+<button class="btn-keluar" onclick="tambah('keluar')">- Pengeluaran</button>
+</div>
+
+<div class="kartu"><b>Riwayat hari ini</b><div id="list"></div></div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('papoCatet') || '[]');
+const rp = n => 'Rp' + n.toLocaleString('id-ID');
+const hariIni = () => new Date().toISOString().slice(0,10);
+
+function tambah(tipe){
+  const nominal = parseInt(document.getElementById('nominal').value);
+  if(!nominal) return alert('Isi nominalnya dulu bro');
+  data.unshift({tipe, nominal,
+    kategori: document.getElementById('kategori').value,
+    catatan: document.getElementById('catatan').value,
+    tanggal: hariIni()});
+  localStorage.setItem('papoCatet', JSON.stringify(data));
+  document.getElementById('nominal').value='';
+  document.getElementById('catatan').value='';
+  tampil();
+}
+function hapus(i){
+  data.splice(i,1);
+  localStorage.setItem('papoCatet', JSON.stringify(data));
+  tampil();
+}
+function tampil(){
+  let masuk=0, keluar=0, html='';
+  data.forEach((d,i)=>{
+    if(d.tanggal !== hariIni()) return;
+    if(d.tipe==='masuk') masuk+=d.nominal; else keluar+=d.nominal;
+    html += `<div class="item"><span>${d.kategori}${d.catatan?' - '+d.catatan:''}</span>
+      <span class="${d.tipe}">${d.tipe==='masuk'?'+':'-'}${rp(d.nominal)}
+      <button class="hapus" onclick="hapus(${i})">✕</button></span></div>`;
+  });
+  document.getElementById('bersih').textContent = rp(masuk-keluar);
+  document.getElementById('totalMasuk').textContent = rp(masuk);
+  document.getElementById('totalKeluar').textContent = rp(keluar);
+  document.getElementById('list').innerHTML = html || '<p>Belum ada catatan hari ini</p>';
+}
+tampil();
+</script>
+</body>
+</html>
