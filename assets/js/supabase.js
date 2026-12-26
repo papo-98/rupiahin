@@ -1,8 +1,8 @@
 // Konfigurasi Opsional Supabase untuk Sinkronisasi Cloud
 // Kosongkan jika hanya ingin memakai localStorage (offline/browser).
 const SUPABASE_CONFIG = {
-  url: '',      // Contoh: 'https://xxxxxxxxxxxx.supabase.co'
-  anonKey: ''   // Anon public key dari Project Settings -> API
+  url: '',      https://xigmaqlxlvpvpwcqozba.supabase.co
+  anonKey: ''   sb_publishable_zc7nunO6XTinOJVzXxj8IQ_UjabuKkj
 };
 
 function isSupabaseConfigured() {
