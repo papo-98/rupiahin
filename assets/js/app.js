@@ -571,8 +571,7 @@ function exportCSV() {
     const cur = t.currency || 'IDR';
     rows.push([activeAccount, t.date, t.type, t.method || 'Transfer', getWalletName(t.walletId), `"${t.title}"`, t.category, cur, t.amount, toIdr(t.amount, cur, rate)]);
   });
-  const blob = new Blob([rows.map(r => r.join(',')).join('
-')], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `laporan-rupiahin-${activeAccount}.csv`;
