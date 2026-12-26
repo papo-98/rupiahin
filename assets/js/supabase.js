@@ -1,5 +1,5 @@
 const SUPABASE_CONFIG = {
-  url: 'https://xigmaqlxlvpvpwcqozba.supabase.co/rest/v1/',
+  url: 'https://xigmaqlxlvpvpwcqozba.supabase.co',
   anonKey: 'sb_publishable_zc7nunO6XTinOJVzXxj8IQ_UjabuKkj'
 };
 
