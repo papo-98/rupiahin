@@ -3,14 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rupiahin — Manajemen Keuangan Papo & Yaya</title>
+  <title>Rupiahin v3 — Manajemen Keuangan Papo & Yaya</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link href="assets/css/style.css" rel="stylesheet" />
 </head>
 <body>
-  <div class="app-wrapper">
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay d-none">
+    <div class="loading-card text-center">
+      <div class="spinner-border text-primary mb-2" role="status"></div>
+      <div class="small fw-medium" id="loadingText">Memuat data...</div>
+    </div>
+  </div>
+
+  <!-- Layar Login PIN -->
+  <div id="pinLockScreen" class="pin-screen">
+    <div class="pin-card shadow-lg">
+      <div class="text-center mb-3">
+        <div class="pin-brand-icon mb-2">
+          <i class="bi bi-wallet2 text-primary fs-2"></i>
+        </div>
+        <h4 class="fw-bold mb-1">Rupiahin</h4>
+        <p class="text-muted small mb-0">Pilih akun & masukkan PIN untuk masuk</p>
+      </div>
+
+      <div class="btn-group w-100 mb-3" role="group">
+        <button type="button" class="btn btn-outline-primary active" id="pinPickPapo" onclick="selectPinAccount('papo')">
+          <i class="bi bi-person"></i> Papo (Rp)
+        </button>
+        <button type="button" class="btn btn-outline-primary" id="pinPickYaya" onclick="selectPinAccount('yaya')">
+          <i class="bi bi-person-heart"></i> Yaya (¥ & Rp)
+        </button>
+      </div>
+
+      <form id="formPinLogin">
+        <div class="mb-2">
+          <input type="password" inputmode="numeric" maxlength="6" class="form-control form-control-lg text-center fw-bold letter-spacing-pin" id="pinInput" placeholder="••••" required autofocus />
+        </div>
+        <div id="pinError" class="text-danger small text-center mb-2 d-none">PIN salah! Coba lagi.</div>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">
+          <i class="bi bi-unlock"></i> Masuk
+        </button>
+      </form>
+      <div class="text-center mt-3">
+        <small class="text-muted">PIN default — Papo: <code>1234</code> • Yaya: <code>5678</code></small>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-wrapper d-none" id="appWrapper">
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
@@ -25,10 +68,10 @@
       <div class="px-3 pt-3 pb-2 border-bottom border-color-var">
         <label class="form-label small text-muted mb-1 fw-semibold">Akun Aktif</label>
         <div class="btn-group w-100" role="group" aria-label="Pilih Akun">
-          <button type="button" class="btn btn-sm btn-outline-primary active" id="switchPapo" onclick="switchAccount('papo')">
+          <button type="button" class="btn btn-sm btn-outline-primary active" id="switchPapo" onclick="requestSwitchAccount('papo')">
             <i class="bi bi-person"></i> Papo
           </button>
-          <button type="button" class="btn btn-sm btn-outline-primary" id="switchYaya" onclick="switchAccount('yaya')">
+          <button type="button" class="btn btn-sm btn-outline-primary" id="switchYaya" onclick="requestSwitchAccount('yaya')">
             <i class="bi bi-person-heart"></i> Yaya
           </button>
         </div>
@@ -45,6 +88,7 @@
 
       <nav class="sidebar-nav">
         <a href="#beranda" class="nav-link active" data-page="beranda"><i class="bi bi-grid-1x2"></i> Beranda</a>
+        <a href="#rekening" class="nav-link" data-page="rekening"><i class="bi bi-credit-card-2-front"></i> Rekening & Kantong</a>
         <a href="#transaksi" class="nav-link" data-page="transaksi"><i class="bi bi-arrow-left-right"></i> Transaksi</a>
         <a href="#budget" class="nav-link" data-page="budget"><i class="bi bi-pie-chart"></i> Budget</a>
         <a href="#cicilan" class="nav-link" data-page="cicilan"><i class="bi bi-receipt"></i> Tagihan & Cicilan</a>
@@ -57,8 +101,12 @@
         <a href="#kategori" class="nav-link" data-page="kategori"><i class="bi bi-tags"></i> Kategori</a>
         <a href="#rencana" class="nav-link" data-page="rencana"><i class="bi bi-calendar-event"></i> Rencana & Kalender</a>
         <a href="#pajak" class="nav-link" data-page="pajak"><i class="bi bi-shield-lock"></i> Pajak & BPJS</a>
+        <a href="#pengaturan" class="nav-link" data-page="pengaturan"><i class="bi bi-gear"></i> PIN & Supabase</a>
       </nav>
-      <div class="sidebar-footer">
+      <div class="sidebar-footer d-flex flex-column gap-2">
+        <button class="btn btn-outline-secondary btn-sm w-100" onclick="lockApp()">
+          <i class="bi bi-lock"></i> Kunci Akun
+        </button>
         <button class="btn btn-outline-danger btn-sm w-100" id="btnResetDemo">
           <i class="bi bi-arrow-counterclockwise"></i> Reset Data Akun Ini
         </button>
@@ -79,7 +127,7 @@
           <button class="btn btn-sm btn-outline-secondary" id="toggleTheme" title="Ganti Tema">
             <i class="bi bi-moon-stars" id="themeIcon"></i>
           </button>
-          <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalTransaksi">
+          <button class="btn btn-sm btn-primary" onclick="openTxModal()">
             <i class="bi bi-plus-lg"></i> <span class="d-none d-sm-inline">Catat Transaksi</span>
           </button>
         </div>
@@ -91,15 +139,16 @@
     </div>
   </div>
 
-  <!-- Modal Tambah Transaksi -->
+  <!-- Modal Tambah / Edit Transaksi -->
   <div class="modal fade" id="modalTransaksi" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <form class="modal-content" id="formTransaksi">
         <div class="modal-header">
-          <h5 class="modal-title fw-semibold">Catat Transaksi (<span id="modalAccountName">Papo</span>)</h5>
+          <h5 class="modal-title fw-semibold" id="txModalTitle">Catat Transaksi</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
+          <input type="hidden" id="txEditId" value="" />
           <div class="row g-2 mb-3">
             <div class="col-6">
               <label class="form-label">Jenis Transaksi</label>
@@ -108,7 +157,21 @@
                 <option value="income">Pemasukan</option>
               </select>
             </div>
-            <div class="col-6" id="txCurrencyWrapper">
+            <div class="col-6">
+              <label class="form-label">Via / Metode</label>
+              <select class="form-select" id="txMethod" required>
+                <option value="Transfer">Transfer</option>
+                <option value="Cash">Cash</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-7">
+              <label class="form-label">Rekening / Kantong</label>
+              <select class="form-select" id="txWallet" required></select>
+            </div>
+            <div class="col-5" id="txCurrencyWrapper">
               <label class="form-label">Mata Uang</label>
               <select class="form-select" id="txCurrency">
                 <option value="IDR">Rupiah (Rp)</option>
@@ -116,6 +179,7 @@
               </select>
             </div>
           </div>
+
           <div class="mb-3">
             <label class="form-label">Judul / Keterangan</label>
             <input type="text" class="form-control" id="txTitle" placeholder="Contoh: Makan siang / Gaji / Konbini" required />
@@ -137,7 +201,42 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-          <button type="submit" class="btn btn-primary">Simpan</button>
+          <button type="submit" class="btn btn-primary" id="txSubmitBtn">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Rekening -->
+  <div class="modal fade" id="modalWallet" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" id="formWallet">
+        <div class="modal-header">
+          <h5 class="modal-title fw-semibold">Tambah Rekening / Kantong</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Nama Rekening / E-Wallet</label>
+            <input type="text" class="form-control" id="walletName" placeholder="Contoh: Seabank / BRI / OVO" required />
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label">Mata Uang</label>
+              <select class="form-select" id="walletCurrency">
+                <option value="IDR">Rupiah (Rp)</option>
+                <option value="JPY">Yen (¥)</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Saldo Awal</label>
+              <input type="number" class="form-control" id="walletInitial" value="0" min="0" required />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Tambah</button>
         </div>
       </form>
     </div>
@@ -145,6 +244,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <script src="assets/js/supabase.js"></script>
   <script src="assets/js/data.js"></script>
   <script src="assets/js/charts.js"></script>
   <script src="assets/js/app.js"></script>

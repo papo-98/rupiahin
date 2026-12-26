@@ -1,24 +1,9 @@
-# Rupiahin v2 — Multi-Akun (Papo & Yaya)
+# Rupiahin v3 — Multi-Akun, PIN Login, Rekening & Siap Supabase
 
-Aplikasi web manajemen keuangan pribadi modular berbahasa Indonesia dengan dukungan **2 akun terpisah**:
-- **Papo**: Rupiah (`Rp`)
-- **Yaya**: Dual Currency — **Yen (`¥`) & Rupiah (`Rp`)** dengan kurs konversi yang bisa diatur langsung dari sidebar.
-
-## Struktur Folder
-```text
-rupiahin-v2/
-├── index.html
-└── assets/
-    ├── css/
-    │   └── style.css
-    └── js/
-        ├── data.js
-        ├── charts.js
-        └── app.js
-```
-
-## Cara Update di GitHub
-1. Ekstrak seluruh isi `rupiahin-modular-v2.zip`.
-2. Di repositori `papo-98/rupiahin`, klik **Add file → Upload files**.
-3. Drag & drop `index.html`, `README.md`, dan folder `assets` untuk menimpa versi sebelumnya.
-4. Klik **Commit changes**.
+Fitur utama:
+- **PIN Login** per akun (default Papo: `1234`, Yaya: `5678`) — bisa diganti di menu **PIN & Supabase**.
+- **Rekening / Kantong Terpisah**: Cash, Seabank, Dana, Superbank, OVO, GoPay, BCA, Mandiri, dan JP Bank (Yaya).
+- **Via Cash / Transfer** & pilihan rekening di setiap transaksi.
+- **Edit Transaksi Langsung** tanpa perlu hapus.
+- **Loading Overlay** di setiap aksi.
+- **Siap Supabase**: isi `SUPABASE_CONFIG` di `assets/js/supabase.js` dan jalankan `supabase-schema.sql` di Supabase.

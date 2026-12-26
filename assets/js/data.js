@@ -1,8 +1,8 @@
-// Data Default & Pengelola Multi-Akun LocalStorage (Papo & Yaya)
-const ACTIVE_ACCOUNT_KEY = 'rupiahin_active_account_v2';
+// Data Default & Pengelola Multi-Akun LocalStorage (Papo & Yaya) - v3
+const ACTIVE_ACCOUNT_KEY = 'rupiahin_active_account_v3';
 const STORAGE_KEYS = {
-  papo: 'rupiahin_papo_v2',
-  yaya: 'rupiahin_yaya_v2'
+  papo: 'rupiahin_papo_v3',
+  yaya: 'rupiahin_yaya_v3'
 };
 
 const ACCOUNT_META = {
@@ -12,19 +12,30 @@ const ACCOUNT_META = {
 
 const DEFAULT_ACCOUNTS = {
   papo: {
+    pin: '1234',
     theme: 'light',
     jpyToIdrRate: 105,
+    wallets: [
+      { id: 'cash', name: 'Cash', currency: 'IDR', initial: 500000 },
+      { id: 'seabank', name: 'Seabank', currency: 'IDR', initial: 2000000 },
+      { id: 'dana', name: 'Dana', currency: 'IDR', initial: 350000 },
+      { id: 'superbank', name: 'Superbank', currency: 'IDR', initial: 1500000 },
+      { id: 'ovo', name: 'OVO', currency: 'IDR', initial: 150000 },
+      { id: 'gopay', name: 'GoPay', currency: 'IDR', initial: 200000 },
+      { id: 'bca', name: 'BCA', currency: 'IDR', initial: 8000000 },
+      { id: 'mandiri', name: 'Mandiri', currency: 'IDR', initial: 4500000 }
+    ],
     categories: [
       'Gaji', 'Usaha', 'Makan & Minum', 'Transportasi',
       'Belanja', 'Tagihan', 'Cicilan', 'Ibadah', 'Tabungan', 'Lainnya'
     ],
     transactions: [
-      { id: 1, type: 'income', currency: 'IDR', title: 'Gaji Bulanan', amount: 8500000, category: 'Gaji', date: '2026-12-01' },
-      { id: 2, type: 'income', currency: 'IDR', title: 'Bonus Proyek', amount: 2500000, category: 'Usaha', date: '2026-12-10' },
-      { id: 3, type: 'expense', currency: 'IDR', title: 'Belanja Bulanan', amount: 1450000, category: 'Belanja', date: '2026-12-03' },
-      { id: 4, type: 'expense', currency: 'IDR', title: 'Listrik & Internet', amount: 650000, category: 'Tagihan', date: '2026-12-05' },
-      { id: 5, type: 'expense', currency: 'IDR', title: 'Cicilan Motor ke-5', amount: 950000, category: 'Cicilan', date: '2026-12-12' },
-      { id: 6, type: 'expense', currency: 'IDR', title: 'Makan & Kopi Mingguan', amount: 480000, category: 'Makan & Minum', date: '2026-12-18' }
+      { id: 1, type: 'income', method: 'Transfer', walletId: 'bca', currency: 'IDR', title: 'Gaji Bulanan', amount: 8500000, category: 'Gaji', date: '2026-12-01' },
+      { id: 2, type: 'income', method: 'Transfer', walletId: 'seabank', currency: 'IDR', title: 'Bonus Proyek', amount: 2500000, category: 'Usaha', date: '2026-12-10' },
+      { id: 3, type: 'expense', method: 'Transfer', walletId: 'mandiri', currency: 'IDR', title: 'Belanja Bulanan', amount: 1450000, category: 'Belanja', date: '2026-12-03' },
+      { id: 4, type: 'expense', method: 'Transfer', walletId: 'bca', currency: 'IDR', title: 'Listrik & Internet', amount: 650000, category: 'Tagihan', date: '2026-12-05' },
+      { id: 5, type: 'expense', method: 'Transfer', walletId: 'bca', currency: 'IDR', title: 'Cicilan Motor ke-5', amount: 950000, category: 'Cicilan', date: '2026-12-12' },
+      { id: 6, type: 'expense', method: 'Cash', walletId: 'cash', currency: 'IDR', title: 'Makan & Kopi Mingguan', amount: 180000, category: 'Makan & Minum', date: '2026-12-18' }
     ],
     budgets: [
       { category: 'Makan & Minum', limit: 2000000 },
@@ -39,7 +50,6 @@ const DEFAULT_ACCOUNTS = {
       { id: 3, name: 'Listrik PLN', amount: 300000, currency: 'IDR', progress: 'Bulanan', due: '2026-12-25', paid: false, wa: '' }
     ],
     assets: [
-      { name: 'Rekening Utama (BCA)', type: 'Aset', currency: 'IDR', amount: 18500000 },
       { name: 'Emas Antam 5g', type: 'Aset', currency: 'IDR', amount: 7200000 },
       { name: 'Sisa Cicilan Motor', type: 'Hutang', currency: 'IDR', amount: 6650000 },
       { name: 'Piutang Teman', type: 'Piutang', currency: 'IDR', amount: 1200000 }
@@ -60,19 +70,31 @@ const DEFAULT_ACCOUNTS = {
     }
   },
   yaya: {
+    pin: '5678',
     theme: 'light',
     jpyToIdrRate: 105,
+    wallets: [
+      { id: 'cash_jpy', name: 'Cash (JPY)', currency: 'JPY', initial: 35000 },
+      { id: 'jpbank', name: 'JP Bank', currency: 'JPY', initial: 320000 },
+      { id: 'cash_idr', name: 'Cash (IDR)', currency: 'IDR', initial: 400000 },
+      { id: 'bca', name: 'BCA', currency: 'IDR', initial: 9000000 },
+      { id: 'mandiri', name: 'Mandiri', currency: 'IDR', initial: 3500000 },
+      { id: 'seabank', name: 'Seabank', currency: 'IDR', initial: 1500000 },
+      { id: 'dana', name: 'Dana', currency: 'IDR', initial: 250000 },
+      { id: 'ovo', name: 'OVO', currency: 'IDR', initial: 100000 },
+      { id: 'gopay', name: 'GoPay', currency: 'IDR', initial: 150000 }
+    ],
     categories: [
       'Gaji', 'Kirim ke Indo', 'Makan & Konbini', 'Transportasi',
       'Sewa / Apartemen', 'Belanja', 'Tagihan', 'Tabungan', 'Lainnya'
     ],
     transactions: [
-      { id: 101, type: 'income', currency: 'JPY', title: 'Gaji Bulanan (Jepang)', amount: 185000, category: 'Gaji', date: '2026-12-01' },
-      { id: 102, type: 'expense', currency: 'JPY', title: 'Sewa Apartemen', amount: 48000, category: 'Sewa / Apartemen', date: '2026-12-02' },
-      { id: 103, type: 'expense', currency: 'JPY', title: 'Belanja Konbini & Makan', amount: 22000, category: 'Makan & Konbini', date: '2026-12-08' },
-      { id: 104, type: 'expense', currency: 'JPY', title: 'Transportasi / Suica', amount: 9500, category: 'Transportasi', date: '2026-12-10' },
-      { id: 105, type: 'income', currency: 'IDR', title: 'Tabungan Masuk dari Yen', amount: 3000000, category: 'Tabungan', date: '2026-12-15' },
-      { id: 106, type: 'expense', currency: 'IDR', title: 'Belanja Online Indonesia', amount: 450000, category: 'Belanja', date: '2026-12-18' }
+      { id: 101, type: 'income', method: 'Transfer', walletId: 'jpbank', currency: 'JPY', title: 'Gaji Bulanan (Jepang)', amount: 185000, category: 'Gaji', date: '2026-12-01' },
+      { id: 102, type: 'expense', method: 'Transfer', walletId: 'jpbank', currency: 'JPY', title: 'Sewa Apartemen', amount: 48000, category: 'Sewa / Apartemen', date: '2026-12-02' },
+      { id: 103, type: 'expense', method: 'Cash', walletId: 'cash_jpy', currency: 'JPY', title: 'Belanja Konbini & Makan', amount: 12000, category: 'Makan & Konbini', date: '2026-12-08' },
+      { id: 104, type: 'expense', method: 'Cash', walletId: 'cash_jpy', currency: 'JPY', title: 'Transportasi / Suica', amount: 9500, category: 'Transportasi', date: '2026-12-10' },
+      { id: 105, type: 'income', method: 'Transfer', walletId: 'bca', currency: 'IDR', title: 'Tabungan Masuk dari Yen', amount: 3000000, category: 'Tabungan', date: '2026-12-15' },
+      { id: 106, type: 'expense', method: 'Transfer', walletId: 'seabank', currency: 'IDR', title: 'Belanja Online Indonesia', amount: 450000, category: 'Belanja', date: '2026-12-18' }
     ],
     budgets: [
       { category: 'Makan & Konbini', limit: 3500000 },
@@ -86,9 +108,7 @@ const DEFAULT_ACCOUNTS = {
       { id: 203, name: 'Kirim Keluarga di Bali', amount: 2000000, currency: 'IDR', progress: 'Bulanan', due: '2026-12-30', paid: false, wa: '' }
     ],
     assets: [
-      { name: 'Rekening Jepang (JP Bank)', type: 'Aset', currency: 'JPY', amount: 420000 },
-      { name: 'Tabungan Rupiah (BCA/Mandiri)', type: 'Aset', currency: 'IDR', amount: 15000000 },
-      { name: 'Uang Tunai Yen', type: 'Aset', currency: 'JPY', amount: 35000 }
+      { name: 'Deposito / Tabungan Berjangka', type: 'Aset', currency: 'IDR', amount: 15000000 }
     ],
     goals: [
       { name: 'Tabungan Nikah / Masa Depan', target: 50000000, current: 22000000, monthly: 4000000 },

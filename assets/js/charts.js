@@ -1,4 +1,4 @@
-// Konfigurasi Grafik ApexCharts - Rupiahin v2
+// Konfigurasi Grafik ApexCharts - Rupiahin v3
 let cashflowChartInstance = null;
 let expenseChartInstance = null;
 
