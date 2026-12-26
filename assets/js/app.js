@@ -5,6 +5,12 @@ let state = loadAccountData(activeAccount);
 let currentPage = 'beranda';
 let crudContext = { type: null, editIndex: null };
 
+const _origSaveAccountData = saveAccountData;
+saveAccountData = function(accountId, data) {
+  _origSaveAccountData(accountId, data);
+  scheduleAutoPush();
+};
+
 const pageTitles = {
   beranda: 'Beranda',
   rekening: 'Rekening & Kantong',
@@ -30,6 +36,19 @@ function withLoading(text, fn, delay = 180) {
   setTimeout(async () => {
     try { await fn(); } finally { hideLoading(); }
   }, delay);
+}
+let autoSyncTimer = null;
+function scheduleAutoPush() {
+  if (typeof isSupabaseConfigured !== 'function' || !isSupabaseConfigured()) return;
+  clearTimeout(autoSyncTimer);
+  autoSyncTimer = setTimeout(async () => {
+    try {
+      await syncPushToSupabase(activeAccount, state);
+      console.log('[Auto-Sync] Berhasil push ke Supabase');
+    } catch (err) {
+      console.warn('[Auto-Sync] Gagal push:', err.message);
+    }
+  }, 800);
 }
 
 function isYaya() { return activeAccount === 'yaya'; }
@@ -588,10 +607,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const targetState = loadAccountData(pendingPinAccount);
     if (entered === String(targetState.pin || (pendingPinAccount === 'yaya' ? '5678' : '1234'))) {
       document.getElementById('pinError').classList.add('d-none');
-      withLoading(`Membuka akun ${ACCOUNT_META[pendingPinAccount].name}...`, () => {
+      withLoading(`Membuka akun ${ACCOUNT_META[pendingPinAccount].name}...`, async () => {
         activeAccount = pendingPinAccount;
         setActiveAccountId(activeAccount);
         state = targetState;
+
+        // Auto-Pull dari Supabase saat login
+        if (typeof isSupabaseConfigured === 'function' && isSupabaseConfigured()) {
+          try {
+            const remote = await syncPullFromSupabase(activeAccount);
+            if (remote) {
+              state = remote;
+              _origSaveAccountData(activeAccount, state); // simpan lokal tanpa trigger push balik
+            }
+          } catch (err) {
+            console.warn('[Auto-Sync] Gagal pull saat login:', err.message);
+          }
+        }
+
         applyTheme(state.theme || 'light');
         populateWalletOptions();
         populateCategoryOptions();
