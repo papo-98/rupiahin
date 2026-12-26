@@ -1,17 +1,21 @@
-// Konfigurasi Opsional Supabase untuk Sinkronisasi Cloud
-// Kosongkan jika hanya ingin memakai localStorage (offline/browser).
 const SUPABASE_CONFIG = {
-  url: '',      https://xigmaqlxlvpvpwcqozba.supabase.co
-  anonKey: ''   sb_publishable_zc7nunO6XTinOJVzXxj8IQ_UjabuKkj
+  url: 'https://xigmaqlxlvpvpwcqozba.supabase.co/rest/v1/',
+  anonKey: 'sb_publishable_zc7nunO6XTinOJVzXxj8IQ_UjabuKkj'
 };
 
 function isSupabaseConfigured() {
-  return Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
+  return Boolean(
+    SUPABASE_CONFIG &&
+    SUPABASE_CONFIG.url &&
+    SUPABASE_CONFIG.url.startsWith('http') &&
+    SUPABASE_CONFIG.anonKey &&
+    !SUPABASE_CONFIG.anonKey.includes('GANTI_')
+  );
 }
 
-async function syncPushToSupabase(accountId, payload) {
+async function syncPushToSupabase(accountId, data) {
   if (!isSupabaseConfigured()) {
-    throw new Error('Supabase belum dikonfigurasi. Isi URL & Anon Key di assets/js/supabase.js.');
+    throw new Error('Supabase belum dikonfigurasi di assets/js/supabase.js');
   }
   const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/rupiahin_accounts`, {
     method: 'POST',
@@ -23,25 +27,34 @@ async function syncPushToSupabase(accountId, payload) {
     },
     body: JSON.stringify({
       account_id: accountId,
-      data_json: payload,
+      data_json: data,
       updated_at: new Date().toISOString()
     })
   });
-  if (!res.ok) throw new Error('Gagal push ke Supabase (' + res.status + ')');
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Gagal Push (${res.status}): ${errText}`);
+  }
   return true;
 }
 
 async function syncPullFromSupabase(accountId) {
   if (!isSupabaseConfigured()) {
-    throw new Error('Supabase belum dikonfigurasi. Isi URL & Anon Key di assets/js/supabase.js.');
+    throw new Error('Supabase belum dikonfigurasi di assets/js/supabase.js');
   }
-  const res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/rupiahin_accounts?account_id=eq.${accountId}&select=data_json`, {
-    headers: {
-      'apikey': SUPABASE_CONFIG.anonKey,
-      'Authorization': `Bearer ${SUPABASE_CONFIG.anonKey}`
+  const res = await fetch(
+    `${SUPABASE_CONFIG.url}/rest/v1/rupiahin_accounts?account_id=eq.${encodeURIComponent(accountId)}&select=data_json`,
+    {
+      headers: {
+        'apikey': SUPABASE_CONFIG.anonKey,
+        'Authorization': `Bearer ${SUPABASE_CONFIG.anonKey}`
+      }
     }
-  });
-  if (!res.ok) throw new Error('Gagal pull dari Supabase (' + res.status + ')');
+  );
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Gagal Pull (${res.status}): ${errText}`);
+  }
   const rows = await res.json();
   return rows.length ? rows[0].data_json : null;
 }
