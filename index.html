@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rupiahin v3 — Manajemen Keuangan Papo & Yaya</title>
+  <title>Rupiahin v3.1 — Manajemen Keuangan Papo & Yaya</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -207,18 +207,19 @@
     </div>
   </div>
 
-  <!-- Modal Tambah Rekening -->
+  <!-- Modal Tambah / Edit Rekening -->
   <div class="modal fade" id="modalWallet" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <form class="modal-content" id="formWallet">
         <div class="modal-header">
-          <h5 class="modal-title fw-semibold">Tambah Rekening / Kantong</h5>
+          <h5 class="modal-title fw-semibold" id="walletModalTitle">Tambah Rekening / Kantong</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
+          <input type="hidden" id="walletEditId" value="" />
           <div class="mb-3">
             <label class="form-label">Nama Rekening / E-Wallet</label>
-            <input type="text" class="form-control" id="walletName" placeholder="Contoh: Seabank / BRI / OVO" required />
+            <input type="text" class="form-control" id="walletName" placeholder="Contoh: Seabank / Cash / BCA" required />
           </div>
           <div class="row g-2 mb-3">
             <div class="col-6">
@@ -233,10 +234,13 @@
               <input type="number" class="form-control" id="walletInitial" value="0" min="0" required />
             </div>
           </div>
+          <div class="form-text">
+            Saldo akhir rekening akan otomatis dihitung dari <strong>Saldo Awal + Pemasukan - Pengeluaran</strong> di rekening ini.
+          </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-          <button type="submit" class="btn btn-primary">Tambah</button>
+          <button type="submit" class="btn btn-primary" id="walletSubmitBtn">Simpan</button>
         </div>
       </form>
     </div>

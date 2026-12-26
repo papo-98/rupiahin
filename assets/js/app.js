@@ -93,12 +93,72 @@ function getWalletBalance(wallet) {
   return bal;
 }
 
-function populateWalletOptions() {
+function isCashWallet(w) {
+  return String(w.name || '').toLowerCase().includes('cash') || String(w.id || '').toLowerCase().includes('cash');
+}
+
+function populateWalletOptions(preferredMethod = null) {
   const sel = document.getElementById('txWallet');
   if (!sel) return;
-  sel.innerHTML = (state.wallets || [])
+  const method = preferredMethod || (document.getElementById('txMethod') ? document.getElementById('txMethod').value : 'Transfer');
+  const allWallets = state.wallets || [];
+  let filtered = method === 'Cash'
+    ? allWallets.filter(isCashWallet)
+    : allWallets.filter(w => !isCashWallet(w));
+  if (!filtered.length) filtered = allWallets;
+
+  const prevVal = sel.value;
+  sel.innerHTML = filtered
     .map(w => `<option value="${w.id}" data-currency="${w.currency}">${w.name} (${w.currency})</option>`)
     .join('');
+  if (filtered.some(w => w.id === prevVal)) sel.value = prevVal;
+
+  const opt = sel.options[sel.selectedIndex];
+  if (opt && isYaya()) {
+    const cur = opt.dataset.currency || 'IDR';
+    document.getElementById('txCurrency').value = cur;
+    document.getElementById('txCurrencyLabel').textContent = cur === 'JPY' ? '¥' : 'Rp';
+  }
+}
+
+function openWalletModal(editId = null) {
+  const titleEl = document.getElementById('walletModalTitle');
+  const btnEl = document.getElementById('walletSubmitBtn');
+  const editInput = document.getElementById('walletEditId');
+
+  if (editId !== null) {
+    const w = (state.wallets || []).find(x => x.id === editId);
+    if (!w) return;
+    editInput.value = w.id;
+    titleEl.textContent = 'Edit Rekening / Kantong';
+    btnEl.textContent = 'Simpan Perubahan';
+    document.getElementById('walletName').value = w.name;
+    document.getElementById('walletCurrency').value = w.currency || 'IDR';
+    document.getElementById('walletInitial').value = Number(w.initial || 0);
+  } else {
+    editInput.value = '';
+    titleEl.textContent = 'Tambah Rekening / Kantong';
+    btnEl.textContent = 'Tambah';
+    document.getElementById('formWallet').reset();
+    document.getElementById('walletInitial').value = 0;
+  }
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalWallet')).show();
+}
+
+function deleteWallet(id) {
+  if ((state.wallets || []).length <= 1) {
+    alert('Minimal harus ada 1 rekening/kantong.');
+    return;
+  }
+  const w = (state.wallets || []).find(x => x.id === id);
+  if (!w) return;
+  if (!confirm(`Hapus rekening "${w.name}"?`)) return;
+  withLoading('Menghapus rekening...', () => {
+    state.wallets = state.wallets.filter(x => x.id !== id);
+    saveAccountData(activeAccount, state);
+    populateWalletOptions();
+    renderPage('rekening');
+  });
 }
 
 function populateCategoryOptions() {
@@ -185,6 +245,7 @@ function openTxModal(editId = null) {
     submitEl.textContent = 'Simpan Perubahan';
     document.getElementById('txType').value = tx.type;
     document.getElementById('txMethod').value = tx.method || 'Transfer';
+    populateWalletOptions(tx.method || 'Transfer');
     document.getElementById('txWallet').value = tx.walletId || state.wallets[0].id;
     document.getElementById('txCurrency').value = tx.currency || 'IDR';
     document.getElementById('txCurrencyLabel').textContent = (tx.currency || 'IDR') === 'JPY' ? '¥' : 'Rp';
@@ -344,7 +405,7 @@ function renderPage(page) {
           <h6 class="fw-semibold mb-0">Rekening & Kantong Uang (${ACCOUNT_META[activeAccount].name})</h6>
           <small class="text-muted">Pisahkan saldo Cash, Bank, dan E-Wallet Anda.</small>
         </div>
-        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalWallet">
+        <button class="btn btn-sm btn-primary" onclick="openWalletModal()">
           <i class="bi bi-plus-lg"></i> Tambah Rekening
         </button>
       </div>
@@ -361,7 +422,11 @@ function renderPage(page) {
                 </div>
                 <div class="fs-5 fw-bold ${bal >= 0 ? 'text-primary' : 'text-danger'}">${formatMoney(bal, w.currency)}</div>
                 ${sub}
-                <div class="small text-muted mt-2">Saldo awal: ${formatMoney(w.initial, w.currency)}</div>
+                <div class="small text-muted mt-2 mb-3">Saldo awal: ${formatMoney(w.initial, w.currency)}</div>
+                <div class="mt-auto d-flex gap-1">
+                  <button class="btn btn-sm btn-outline-primary flex-fill" onclick="openWalletModal('${w.id}')"><i class="bi bi-pencil"></i> Edit</button>
+                  <button class="btn btn-sm btn-outline-danger" onclick="deleteWallet('${w.id}')" title="Hapus"><i class="bi bi-trash"></i></button>
+                </div>
               </div>
             </div>
           `;
@@ -732,6 +797,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  document.getElementById('txMethod').addEventListener('change', e => {
+    populateWalletOptions(e.target.value);
+  });
+
   document.getElementById('txCurrency').addEventListener('change', e => {
     document.getElementById('txCurrencyLabel').textContent = e.target.value === 'JPY' ? '¥' : 'Rp';
   });
@@ -806,12 +875,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('formWallet').addEventListener('submit', e => {
     e.preventDefault();
+    const editId = document.getElementById('walletEditId').value;
     const name = document.getElementById('walletName').value.trim();
     const currency = document.getElementById('walletCurrency').value;
     const initial = Number(document.getElementById('walletInitial').value || 0);
     bootstrap.Modal.getInstance(document.getElementById('modalWallet')).hide();
-    withLoading('Menambah rekening...', () => {
-      state.wallets.push({ id: 'w_' + Date.now(), name, currency, initial });
+    withLoading(editId ? 'Memperbarui rekening...' : 'Menambah rekening...', () => {
+      if (editId) {
+        const idx = state.wallets.findIndex(w => w.id === editId);
+        if (idx !== -1) state.wallets[idx] = { ...state.wallets[idx], name, currency, initial };
+      } else {
+        state.wallets.push({ id: 'w_' + Date.now(), name, currency, initial });
+      }
       saveAccountData(activeAccount, state);
       e.target.reset();
       populateWalletOptions();
