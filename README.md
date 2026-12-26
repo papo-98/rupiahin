@@ -1,10 +1,12 @@
-# Rupiahin (Modular)
+# Rupiahin v2 — Multi-Akun (Papo & Yaya)
 
-Aplikasi web manajemen keuangan pribadi berbahasa Indonesia dengan format Rupiah (`Rp`), penyimpanan `localStorage`, dan tema Spark Admin modular yang siap di-deploy ke GitHub Pages.
+Aplikasi web manajemen keuangan pribadi modular berbahasa Indonesia dengan dukungan **2 akun terpisah**:
+- **Papo**: Rupiah (`Rp`)
+- **Yaya**: Dual Currency — **Yen (`¥`) & Rupiah (`Rp`)** dengan kurs konversi yang bisa diatur langsung dari sidebar.
 
 ## Struktur Folder
 ```text
-rupiahin/
+rupiahin-v2/
 ├── index.html
 └── assets/
     ├── css/
@@ -15,7 +17,8 @@ rupiahin/
         └── app.js
 ```
 
-## Cara Deploy ke GitHub Pages
-1. Ekstrak seluruh isi folder `rupiahin/` ke root repositori `papo-98/rupiahin`.
-2. Commit & push ke branch `main`.
-3. Buka **Settings → Pages** di GitHub, pilih branch `main` dan folder `/ (root)`, lalu klik **Save**.
+## Cara Update di GitHub
+1. Ekstrak seluruh isi `rupiahin-modular-v2.zip`.
+2. Di repositori `papo-98/rupiahin`, klik **Add file → Upload files**.
+3. Drag & drop `index.html`, `README.md`, dan folder `assets` untuk menimpa versi sebelumnya.
+4. Klik **Commit changes**.

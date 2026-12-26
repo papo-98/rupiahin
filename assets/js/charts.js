@@ -1,17 +1,21 @@
-// Konfigurasi Grafik ApexCharts - Rupiahin
+// Konfigurasi Grafik ApexCharts - Rupiahin v2
 let cashflowChartInstance = null;
 let expenseChartInstance = null;
 
-function renderDashboardCharts(transactions) {
-  const totalIncome = transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
-  const totalExpense = transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+function renderDashboardCharts(transactions, jpyRate) {
+  const totalIncome = transactions
+    .filter(t => t.type === 'income')
+    .reduce((a, b) => a + toIdr(b.amount, b.currency || 'IDR', jpyRate), 0);
+  const totalExpense = transactions
+    .filter(t => t.type === 'expense')
+    .reduce((a, b) => a + toIdr(b.amount, b.currency || 'IDR', jpyRate), 0);
 
   const cfEl = document.querySelector('#chartCashflow');
   if (cfEl) {
     if (cashflowChartInstance) cashflowChartInstance.destroy();
     cashflowChartInstance = new ApexCharts(cfEl, {
       chart: { type: 'bar', height: 260, toolbar: { show: false }, fontFamily: 'Inter, sans-serif' },
-      series: [{ name: 'Nominal (Rp)', data: [totalIncome, totalExpense, Math.max(0, totalIncome - totalExpense)] }],
+      series: [{ name: 'Nominal (Setara Rp)', data: [totalIncome, totalExpense, Math.max(0, totalIncome - totalExpense)] }],
       xaxis: { categories: ['Pemasukan', 'Pengeluaran', 'Selisih Bersih'] },
       colors: ['#16a34a', '#dc2626', '#2563eb'],
       plotOptions: { bar: { distributed: true, borderRadius: 6, columnWidth: '45%' } },
@@ -26,7 +30,8 @@ function renderDashboardCharts(transactions) {
   if (expEl) {
     const grouped = {};
     transactions.filter(t => t.type === 'expense').forEach(t => {
-      grouped[t.category] = (grouped[t.category] || 0) + t.amount;
+      const val = toIdr(t.amount, t.currency || 'IDR', jpyRate);
+      grouped[t.category] = (grouped[t.category] || 0) + val;
     });
     const labels = Object.keys(grouped);
     const values = Object.values(grouped);

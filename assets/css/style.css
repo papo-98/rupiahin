@@ -1,6 +1,6 @@
-/* Tema Spark Admin Modular - Rupiahin */
+/* Tema Spark Admin Modular v2 - Rupiahin (Papo & Yaya) */
 :root {
-  --sidebar-width: 250px;
+  --sidebar-width: 260px;
   --topbar-height: 64px;
   --bg-body: #e9eef5;
   --bg-card: #ffffff;
@@ -23,6 +23,10 @@ body {
   background-color: var(--bg-body);
   margin: 0;
   overflow-x: hidden;
+}
+
+.border-color-var {
+  border-color: var(--border-color) !important;
 }
 
 .app-wrapper {
